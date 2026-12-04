@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Piano Grand 88 Tuts — Salamander Acoustic HD (Q–M + Shift)</title>
+<style>
+  :root {
+    --bg-dark: #0e1015;
+    --panel-bg: #171a22;
+    --panel-border: #2a2f3d;
+    --accent: #e5a93c;
+    --accent-hover: #f3ba52;
+    --text-main: #f0f2f7;
+    --text-muted: #939bb0;
+    --white-key-w: 38px;
+    --white-key-h: 215px;
+    --black-key-w: 24px;
+    --black-key-h: 134px;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: radial-gradient(circle at top, #1b202c 0%, var(--bg-dark) 75%);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  /* Header & Controls */
+  header {
+    background: var(--panel-bg);
+    border-bottom: 1px solid var(--panel-border);
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+    z-index: 20;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-badge {
+    background: linear-gradient(135deg, #e5a93c, #b87a19);
+    color: #111;
+    font-weight: 800;
+    font-size: 13px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    letter-spacing: 0.5px;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+  }
+
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #101319;
+    border: 1px solid var(--panel-border);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #e5a93c;
+    box-shadow: 0 0 8px #e5a93c;
+    transition: background 0.3s, box-shadow 0.3s;
+  }
+
+  .status-dot.ready {
+    background: #34d399;
+    box-shadow: 0 0 8px #34d399;
+  }
+
+  .status-dot.fallback {
+    background: #60a5fa;
+    box-shadow: 0 0 8px #60a5fa;
+  }
+
+  /* Control Bar */
+  .controls-bar {
+    background: #13161e;
+    border-bottom: 1px solid var(--panel-border);
+    padding: 12px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    justify-content: space-between;
+  }
+
+  .control-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .control-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  button, select {
+    background: #1f2430;
+    color: var(--text-main);
+    border: 1px solid #32394a;
+    border-radius: 6px;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  button:hover, select:hover {
+    background: #293040;
+    border-color: #485269;
+  }
+
+  button:active {
+    transform: translateY(1px);
+  }
+
+  button.active {
+    background: var(--accent);
+    color: #111;
+    border-color: var(--accent);
+  }
+
+  button.danger-active {
+    background: #ef4444;
+    color: #fff;
+    border-color: #ef4444;
+  }
+
+  input[type="range"] {
+    accent-color: var(--accent);
+    width: 85px;
+    cursor: pointer;
+  }
+
+  /* Telemetry & Visualizer */
+  .dashboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    padding: 12px 24px;
+    background: #101319;
+    border-bottom: 1px solid var(--panel-border);
+  }
+
+  .card {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .card-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  .card-value {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-main);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .card-sub {
+    font-size: 11px;
+    color: var(--accent);
+    margin-top: 2px;
+  }
+
+  canvas#visualizer {
+    width: 100%;
+    height: 36px;
+    display: block;
+  }
+
+  /* Quick Octave Jump Bar */
+  .octave-bar {
+    padding: 8px 24px;
+    background: #141821;
+    border-bottom: 1px solid var(--panel-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .shift-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: #1e2330;
+    border: 1px solid #2e3547;
+    color: var(--text-muted);
+    transition: all 0.12s;
+  }
+
+  .shift-indicator.engaged {
+    background: rgba(229, 169, 60, 0.2);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* Piano Viewport */
+  .piano-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 18px 0 24px;
+    position: relative;
+  }
+
+  .piano-scroll {
+    width: 100%;
+    overflow-x: auto;
+    padding: 12px 24px 20px;
+    scroll-behavior: smooth;
+  }
+
+  .piano-scroll::-webkit-scrollbar {
+    height: 10px;
+  }
+
+  .piano-scroll::-webkit-scrollbar-track {
+    background: #0d0f14;
+    border-radius: 5px;
+  }
+
+  .piano-scroll::-webkit-scrollbar-thumb {
+    background: #2f3646;
+    border-radius: 5px;
+  }
+
+  .piano-scroll::-webkit-scrollbar-thumb:hover {
+    background: #465066;
+  }
+
+  .piano-bed {
+    position: relative;
+    height: calc(var(--white-key-h) + 18px);
+    background: #090a0d;
+    border-top: 8px solid #3c1414; /* Felt strip */
+    border-radius: 8px;
+    padding: 0 6px 10px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75);
+    display: inline-block;
+  }
+
+  .white-keys-row {
+    display: flex;
+    position: relative;
+    height: var(--white-key-h);
+  }
+
+  .key-white {
+    width: var(--white-key-w);
+    height: var(--white-key-h);
+    background: linear-gradient(180deg, #f7f8fa 0%, #ffffff 78%, #e4e7ee 100%);
+    border: 1px solid #b8becb;
+    border-top: none;
+    border-radius: 0 0 5px 5px;
+    position: relative;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    padding-bottom: 8px;
+    transition: transform 0.04s ease, background 0.06s ease;
+    box-shadow: inset 0 -4px 0 #cfd4df, 0 2px 4px rgba(0,0,0,0.35);
+  }
+
+  .key-white:hover {
+    background: linear-gradient(180deg, #ffffff 0%, #f4f6fb 85%, #dce1ec 100%);
+  }
+
+  .key-white.active {
+    background: linear-gradient(180deg, #ffe7b8 0%, #ffd584 85%, #e5a93c 100%);
+    transform: translateY(3px);
+    box-shadow: inset 0 -1px 0 #c68a22, 0 1px 2px rgba(0,0,0,0.4);
+  }
+
+  .key-white.mapped-range {
+    border-bottom: 3px solid var(--accent);
+  }
+
+  .key-black {
+    width: var(--black-key-w);
+    height: var(--black-key-h);
+    background: linear-gradient(180deg, #2d313c 0%, #16181f 75%, #0c0d11 100%);
+    border: 1px solid #08090c;
+    border-top: none;
+    border-radius: 0 0 4px 4px;
+    position: absolute;
+    top: 0;
+    z-index: 5;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    padding-bottom: 8px;
+    box-shadow: inset 0 -5px 2px rgba(255,255,255,0.08), 0 4px 7px rgba(0,0,0,0.65);
+    transition: transform 0.04s ease, background 0.06s ease;
+  }
+
+  .key-black:hover {
+    background: linear-gradient(180deg, #3a3f4d 0%, #1d2029 80%, #111319 100%);
+  }
+
+  .key-black.active {
+    background: linear-gradient(180deg, #d99b2e 0%, #a87216 85%, #784f0a 100%);
+    transform: translateY(3px);
+    box-shadow: inset 0 -2px 1px rgba(255,255,255,0.15), 0 2px 3px rgba(0,0,0,0.6);
+  }
+
+  .key-kbd {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 4px;
+    border-radius: 3px;
+    margin-bottom: 4px;
+    line-height: 1;
+  }
+
+  .key-white .key-kbd {
+    background: #1e2433;
+    color: #f3ba52;
+  }
+
+  .key-black .key-kbd {
+    background: rgba(243, 186, 82, 0.22);
+    color: #ffd98e;
+    font-size: 9px;
+    padding: 2px 3px;
+  }
+
+  .key-note {
+    font-size: 10px;
+    font-weight: 600;
+    color: #5b6375;
+  }
+
+  .key-black .key-note {
+    font-size: 9px;
+    color: #9ba3b8;
+  }
+
+  footer {
+    text-align: center;
+    padding: 10px 20px;
+    font-size: 11px;
+    color: var(--text-muted);
+    background: #0b0d11;
+    border-top: 1px solid var(--panel-border);
+  }
+
+  footer a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="brand-badge">88 TUTS</span>
+    <div>
+      <h1>Salamander Grand Piano HD</h1>
+      <p>Rekaman Akustik Yamaha C5 (CC BY 3.0) • Pemetaan Tuts Putih Q–M &amp; Shift+Q–M untuk Tuts Hitam</p>
+    </div>
+  </div>
+  <div class="status-pill">
+    <span class="status-dot" id="sampleDot"></span>
+    <span id="sampleStatus">Memuat 30 Sampel Akustik Salamander...</span>
+  </div>
+</header>
+
+<div class="controls-bar">
+  <div class="control-group">
+    <span class="control-label">Geser Posisi Q:</span>
+    <button id="btnShiftLeft" title="Geser 1 tuts putih ke kiri">◀ -1 Putih</button>
+    <button id="btnShiftRight" title="Geser 1 tuts putih ke kanan">+1 Putih ▶</button>
+    <button id="btnOctDown" title="Turun 1 oktaf">Oktaf -1</button>
+    <button id="btnOctUp" title="Naik 1 oktaf">Oktaf +1</button>
+  </div>
+
+  <div class="control-group">
+    <span class="control-label">Pedal &amp; Akustik:</span>
+    <button id="btnSustain">Sustain (Spasi): OFF</button>
+    <label class="control-label" for="reverbSlider">Reverb</label>
+    <input type="range" id="reverbSlider" min="0" max="1" step="0.05" value="0.28">
+    <label class="control-label" for="volSlider">Vol</label>
+    <input type="range" id="volSlider" min="0" max="1.2" step="0.05" value="0.85">
+  </div>
+
+  <div class="control-group">
+    <span class="control-label">Lagu Demo:</span>
+    <select id="demoSelect">
+      <option value="canon">1. Canon in D — Pachelbel</option>
+      <option value="elise">2. Für Elise — Beethoven</option>
+      <option value="moonlight">3. Moonlight Sonata — Beethoven</option>
+      <option value="ode">4. Ode to Joy — Beethoven</option>
+      <option value="twinkle">5. Twinkle Twinkle Little Star</option>
+    </select>
+    <button id="btnPlayDemo">▶ Putar Demo</button>
+  </div>
+
+  <div class="control-group">
+    <span class="control-label">Rekam:</span>
+    <button id="btnRecord">● Rekam</button>
+    <button id="btnPlayRec" disabled>▶ Putar Rekaman</button>
+  </div>
+</div>
+
+<div class="dashboard">
+  <div class="card">
+    <div class="card-title">Nada &amp; Frekuensi Aktif</div>
+    <div class="card-value" id="activeNoteDisplay">—</div>
+    <div class="card-sub" id="activeFreqDisplay">Tekan tuts atau tombol Q–M</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Detektor Akord Real-Time</div>
+    <div class="card-value" id="chordDisplay">—</div>
+    <div class="card-sub" id="rangeDisplay">Rentang Q–M: C3 – G6 (26 Tuts Putih)</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Spektrum Audio &amp; MIDI</div>
+    <canvas id="visualizer" width="300" height="36"></canvas>
+    <div class="card-sub" id="midiStatus">Web MIDI: Siap mendeteksi perangkat</div>
+  </div>
+</div>
+
+<div class="octave-bar">
+  <div class="control-group" id="octaveJumpButtons">
+    <span class="control-label">Lompat Oktaf Q:</span>
+  </div>
+  <div class="shift-indicator" id="shiftIndicator">
+    ⇧ SHIFT: Dilepas (Menekan Tuts Putih Q–M)
+  </div>
+</div>
+
+<div class="piano-wrapper">
+  <div class="piano-scroll" id="pianoScroll">
+    <div class="piano-bed" id="pianoBed">
+      <div class="white-keys-row" id="whiteKeysRow"></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Sampel Audio: <strong>Salamander Grand Piano V3</strong> oleh Alexander Holm (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>) via Tone.js Audio CDN • Kontrol: <strong>Q–M</strong> untuk Tuts Putih, <strong>Shift + Q–M</strong> untuk Tuts Hitam, <strong>Spasi</strong> untuk Sustain Pedal.
+</footer>
+
+<script>
+(() => {
+  // 1. Konfigurasi 88 Tuts Standar (MIDI 21 = A0 hingga MIDI 108 = C8)
+  const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  const QWERTY_ALPHABET = [
+    'Q','W','E','R','T','Y','U','I','O','P',
+    'A','S','D','F','G','H','J','K','L',
+    'Z','X','C','V','B','N','M'
+  ];
+
+  const ALL_KEYS = [];
+  const WHITE_KEYS = [];
+  const KEY_BY_MIDI = new Map();
+
+  let whiteIndexCounter = 0;
+  for (let midi = 21; midi <= 108; midi++) {
+    const noteIndex = midi % 12;
+    const octave = Math.floor(midi / 12) - 1;
+    const name = NOTE_NAMES[noteIndex];
+    const fullName = `${name}${octave}`;
+    const isBlack = name.includes('#');
+    const freq = 440 * Math.pow(2, (midi - 69) / 12);
+
+    const keyObj = {
+      midi,
+      name,
+      octave,
+      fullName,
+      isBlack,
+      freq,
+      whiteIndex: isBlack ? whiteIndexCounter - 1 : whiteIndexCounter,
+      element: null,
+      kbdLabelEl: null
+    };
+
+    ALL_KEYS.push(keyObj);
+    KEY_BY_MIDI.set(midi, keyObj);
+
+    if (!isBlack) {
+      WHITE_KEYS.push(keyObj);
+      whiteIndexCounter++;
+    }
+  }
+
+  // Mulai pemetaan Q di C3 (MIDI 48 -> index tuts putih ke-16)
+  let baseWhiteIndex = WHITE_KEYS.findIndex(k => k.midi === 48);
+  if (baseWhiteIndex < 0) baseWhiteIndex = 16;
+
+  // 2. Mesin Audio & Salamander Grand Piano Sampler
+  const SALAMANDER_BASE_URL = 'https://tonejs.github.io/audio/salamander/';
+  const SALAMANDER_SAMPLES = [
+    { midi: 21, file: 'A0.mp3' },
+    { midi: 24, file: 'C1.mp3' },
+    { midi: 27, file: 'Ds1.mp3' },
+    { midi: 30, file: 'Fs1.mp3' },
+    { midi: 33, file: 'A1.mp3' },
+    { midi: 36, file: 'C2.mp3' },
+    { midi: 39, file: 'Ds2.mp3' },
+    { midi: 42, file: 'Fs2.mp3' },
+    { midi: 45, file: 'A2.mp3' },
+    { midi: 48, file: 'C3.mp3' },
+    { midi: 51, file: 'Ds3.mp3' },
+    { midi: 54, file: 'Fs3.mp3' },
+    { midi: 57, file: 'A3.mp3' },
+    { midi: 60, file: 'C4.mp3' },
+    { midi: 63, file: 'Ds4.mp3' },
+    { midi: 66, file: 'Fs4.mp3' },
+    { midi: 69, file: 'A4.mp3' },
+    { midi: 72, file: 'C5.mp3' },
+    { midi: 75, file: 'Ds5.mp3' },
+    { midi: 78, file: 'Fs5.mp3' },
+    { midi: 81, file: 'A5.mp3' },
+    { midi: 84, file: 'C6.mp3' },
+    { midi: 87, file: 'Ds6.mp3' },
+    { midi: 90, file: 'Fs6.mp3' },
+    { midi: 93, file: 'A6.mp3' },
+    { midi: 96, file: 'C7.mp3' },
+    { midi: 99, file: 'Ds7.mp3' },
+    { midi: 102, file: 'Fs7.mp3' },
+    { midi: 105, file: 'A7.mp3' },
+    { midi: 108, file: 'C8.mp3' }
+  ];
+
+  let audioCtx = null;
+  let masterGain = null;
+  let compressor = null;
+  let convolver = null;
+  let dryGain = null;
+  let wetGain = null;
+  let analyser = null;
+
+  const loadedBuffers = new Map();
+  let salamanderReadyCount = 0;
+  let isFallbackMode = false;
+
+  function ensureAudioContext() {
+    if (!audioCtx) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContextClass();
+
+      compressor = audioCtx.createDynamicsCompressor();
+      compressor.threshold.value = -14;
+      compressor.knee.value = 18;
+      compressor.ratio.value = 4;
+      compressor.attack.value = 0.003;
+      compressor.release.value = 0.25;
+
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = parseFloat(document.getElementById('volSlider').value);
+
+      dryGain = audioCtx.createGain();
+      wetGain = audioCtx.createGain();
+      const revAmt = parseFloat(document.getElementById('reverbSlider').value);
+      dryGain.gain.value = 1 - revAmt * 0.35;
+      wetGain.gain.value = revAmt;
+
+      convolver = audioCtx.createConvolver();
+      convolver.buffer = createImpulseResponse(2.4, 2.8);
+
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 128;
+
+      compressor.connect(dryGain);
+      compressor.connect(convolver);
+      convolver.connect(wetGain);
+
+      dryGain.connect(masterGain);
+      wetGain.connect(masterGain);
+      masterGain.connect(analyser);
+      analyser.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  function createImpulseResponse(duration, decay) {
+    const rate = audioCtx.sampleRate;
+    const length = Math.floor(rate * duration);
+    const impulse = audioCtx.createBuffer(2, length, rate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = impulse.getChannelData(ch);
+      for (let i = 0; i < length; i++) {
+        const t = i / length;
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, decay);
+      }
+    }
+    return impulse;
+  }
+
+  async function loadSalamanderSamples() {
+    const statusEl = document.getElementById('sampleStatus');
+    const dotEl = document.getElementById('sampleDot');
+
+    // Buat AudioContext sementara untuk decodeAudioData jika belum ada
+    const decodeCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    const promises = SALAMANDER_SAMPLES.map(async (sample) => {
+      try {
+        const response = await fetch(SALAMANDER_BASE_URL + sample.file);
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const arrayBuffer = await response.arrayBuffer();
+        const audioBuffer = await decodeCtx.decodeAudioData(arrayBuffer);
+        loadedBuffers.set(sample.midi, audioBuffer);
+        salamanderReadyCount++;
+        statusEl.textContent = `Memuat Sampel Salamander (${salamanderReadyCount}/${SALAMANDER_SAMPLES.length})...`;
+      } catch (err) {
+        // Akan ditangani jika semua gagal
+      }
+    });
+
+    await Promise.allSettled(promises);
+    if (decodeCtx.state !== 'closed') {
+      decodeCtx.close().catch(() => {});
+    }
+
+    if (loadedBuffers.size > 0) {
+      dotEl.classList.add('ready');
+      statusEl.textContent = `Salamander Grand Piano Aktif (${loadedBuffers.size}/${SALAMANDER_SAMPLES.length} Sampel HD)`;
+    } else {
+      isFallbackMode = true;
+      dotEl.classList.add('fallback');
+      statusEl.textContent = 'Mode Akustik Sintesis Offline (CDN Tidak Terjangkau)';
+    }
+  }
+
+  function findClosestSample(targetMidi) {
+    let bestMidi = null;
+    let minDiff = Infinity;
+    for (const sampleMidi of loadedBuffers.keys()) {
+      const diff = Math.abs(targetMidi - sampleMidi);
+      if (diff < minDiff) {
+        minDiff = diff;
+        bestMidi = sampleMidi;
+      }
+    }
+    return bestMidi !== null ? { midi: bestMidi, buffer: loadedBuffers.get(bestMidi) } : null;
+  }
+
+  // 3. Manajemen Suara Aktif, Sustain & Peluruhan Damper
+  const activeVoices = new Map();
+  const heldMidiNotes = new Set();
+  const sustainedMidiNotes = new Set();
+  let sustainPedal = false;
+
+  function playNote(midi, velocity = 0.85) {
+    const keyObj = KEY_BY_MIDI.get(midi);
+    if (!keyObj) return;
+
+    ensureAudioContext();
+
+    // Hentikan suara lama pada nada yang sama dengan cepat (re-strike)
+    if (activeVoices.has(midi)) {
+      stopVoice(midi, 0.04);
+    }
+
+    const now = audioCtx.currentTime;
+    const voiceGain = audioCtx.createGain();
+    const filter = audioCtx.createBiquadFilter();
+    const panner = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
+
+    // Posisi stereo alami: nada rendah agak ke kiri, tinggi agak ke kanan
+    const panValue = ((midi - 21) / 87) * 0.65 - 0.325;
+    if (panner) panner.pan.setValueAtTime(panValue, now);
+
+    // Filter lowpass sensitif terhadap velocity
+    filter.type = 'lowpass';
+    const cutoff = Math.min(18000, 1200 + Math.pow(velocity, 1.4) * 14000 + (midi - 21) * 45);
+    filter.frequency.setValueAtTime(cutoff, now);
+
+    voiceGain.gain.setValueAtTime(0.0001, now);
+    voiceGain.gain.linearRampToValueAtTime(velocity, now + 0.006);
+
+    const nodes = [];
+    const closest = findClosestSample(midi);
+
+    if (closest) {
+      const source = audioCtx.createBufferSource();
+      source.buffer = closest.buffer;
+      const semitoneDiff = midi - closest.midi;
+      source.playbackRate.setValueAtTime(Math.pow(2, semitoneDiff / 12), now);
+
+      source.connect(filter);
+      source.start(now);
+      nodes.push(source);
+    } else {
+      // Fallback Acoustic Modeling jika offline
+      const partials = [1, 2, 3, 4];
+      const weights = [1.0, 0.42, 0.18, 0.08];
+      partials.forEach((p, idx) => {
+        const osc = audioCtx.createOscillator();
+        const pGain = audioCtx.createGain();
+        osc.type = idx === 0 ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(keyObj.freq * p, now);
+        pGain.gain.setValueAtTime(weights[idx] * 0.35, now);
+        pGain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(1.2, 5.5 - idx * 1.1));
+        osc.connect(pGain);
+        pGain.connect(filter);
+        osc.start(now);
+        nodes.push(osc);
+      });
+    }
+
+    filter.connect(voiceGain);
+    if (panner) {
+      voiceGain.connect(panner);
+      panner.connect(compressor);
+    } else {
+      voiceGain.connect(compressor);
+    }
+
+    activeVoices.set(midi, { nodes, voiceGain, filter, isDamperless: midi >= 91 });
+    heldMidiNotes.add(midi);
+    sustainedMidiNotes.delete(midi);
+
+    if (keyObj.element) keyObj.element.classList.add('active');
+    updateTelemetry(keyObj);
+
+    if (isRecording) {
+      recordedEvents.push({ type: 'on', midi, velocity, time: performance.now() - recordStartTime });
+    }
+  }
+
+  function releaseNote(midi) {
+    const keyObj = KEY_BY_MIDI.get(midi);
+    heldMidiNotes.delete(midi);
+    if (keyObj && keyObj.element) {
+      keyObj.element.classList.remove('active');
+    }
+
+    if (isRecording) {
+      recordedEvents.push({ type: 'off', midi, time: performance.now() - recordStartTime });
+    }
+
+    // Nada di atas G6 (MIDI 91) pada piano grand tidak memiliki damper (berdering alami)
+    if (sustainPedal || midi >= 91) {
+      sustainedMidiNotes.add(midi);
+      updateChordDisplay();
+      return;
+    }
+
+    stopVoice(midi, 0.32);
+    updateChordDisplay();
+  }
+
+  function stopVoice(midi, releaseTime = 0.28) {
+    const voice = activeVoices.get(midi);
+    if (!voice || !audioCtx) return;
+
+    const now = audioCtx.currentTime;
+    try {
+      voice.voiceGain.gain.cancelScheduledValues(now);
+      voice.voiceGain.gain.setValueAtTime(Math.max(0.0001, voice.voiceGain.gain.value), now);
+      voice.voiceGain.gain.exponentialRampToValueAtTime(0.0001, now + releaseTime);
+
+      setTimeout(() => {
+        voice.nodes.forEach(n => {
+          try { n.stop(); n.disconnect(); } catch (e) {}
+        });
+        try { voice.voiceGain.disconnect(); } catch (e) {}
+      }, releaseTime * 1000 + 60);
+    } catch (e) {}
+
+    activeVoices.delete(midi);
+    sustainedMidiNotes.delete(midi);
+  }
+
+  function setSustain(state) {
+    sustainPedal = state;
+    const btn = document.getElementById('btnSustain');
+    btn.textContent = `Sustain (Spasi): ${sustainPedal ? 'ON' : 'OFF'}`;
+    btn.classList.toggle('active', sustainPedal);
+
+    if (!sustainPedal) {
+      for (const midi of Array.from(sustainedMidiNotes)) {
+        if (!heldMidiNotes.has(midi) && midi < 91) {
+          stopVoice(midi, 0.32);
+        }
+      }
+      updateChordDisplay();
+    }
+  }
+
+  // 4. Pembangunan Tampilan 88 Tuts Piano
+  const whiteKeysRow = document.getElementById('whiteKeysRow');
+  const pianoBed = document.getElementById('pianoBed');
+  const WHITE_WIDTH = 38;
+  const BLACK_WIDTH = 24;
+
+  function buildPianoUI() {
+    whiteKeysRow.innerHTML = '';
+    ALL_KEYS.forEach(keyObj => {
+      const el = document.createElement('div');
+      if (!keyObj.isBlack) {
+        el.className = 'key-white';
+        el.dataset.midi = keyObj.midi;
+
+        const kbdEl = document.createElement('span');
+        kbdEl.className = 'key-kbd';
+        kbdEl.style.display = 'none';
+
+        const noteEl = document.createElement('span');
+        noteEl.className = 'key-note';
+        noteEl.textContent = keyObj.name === 'C' || keyObj.midi === 21 ? keyObj.fullName : '';
+
+        el.appendChild(kbdEl);
+        el.appendChild(noteEl);
+        whiteKeysRow.appendChild(el);
+
+        keyObj.element = el;
+        keyObj.kbdLabelEl = kbdEl;
+      } else {
+        el.className = 'key-black';
+        el.dataset.midi = keyObj.midi;
+        // Posisi tuts hitam berada di perbatasan antara tuts putih kiri & kanan
+        const leftPx = (keyObj.whiteIndex + 1) * WHITE_WIDTH - (BLACK_WIDTH / 2) + 6;
+        el.style.left = `${leftPx}px`;
+
+        const kbdEl = document.createElement('span');
+        kbdEl.className = 'key-kbd';
+        kbdEl.style.display = 'none';
+
+        const noteEl = document.createElement('span');
+        noteEl.className = 'key-note';
+        noteEl.textContent = keyObj.name;
+
+        el.appendChild(kbdEl);
+        el.appendChild(noteEl);
+        pianoBed.appendChild(el);
+
+        keyObj.element = el;
+        keyObj.kbdLabelEl = kbdEl;
+      }
+
+      // Pointer Events untuk Mouse & Touch
+      el.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        el.setPointerCapture(e.pointerId);
+        const rect = el.getBoundingClientRect();
+        const relY = Math.max(0.15, Math.min(1, (e.clientY - rect.top) / rect.height));
+        const vel = 0.45 + relY * 0.55;
+        playNote(keyObj.midi, vel);
+      });
+
+      el.addEventListener('pointerup', () => releaseNote(keyObj.midi));
+      el.addEventListener('pointercancel', () => releaseNote(keyObj.midi));
+    });
+
+    refreshKeyMappings();
+  }
+
+  // 5. Pemetaan Keyboard: Q–M untuk Tuts Putih, Shift + Q–M untuk Tuts Hitam
+  const letterToWhiteMidi = new Map();
+  const letterToBlackMidi = new Map();
+  const activePhysicalKeys = new Map(); // code -> midi yang sedang dibunyikan
+
+  function refreshKeyMappings() {
+    letterToWhiteMidi.clear();
+    letterToBlackMidi.clear();
+
+    ALL_KEYS.forEach(k => {
+      k.element.classList.remove('mapped-range');
+      if (k.kbdLabelEl) {
+        k.kbdLabelEl.style.display = 'none';
+        k.kbdLabelEl.textContent = '';
+      }
+    });
+
+    const maxStart = WHITE_KEYS.length - QWERTY_ALPHABET.length;
+    baseWhiteIndex = Math.max(0, Math.min(maxStart, baseWhiteIndex));
+
+    QWERTY_ALPHABET.forEach((letter, idx) => {
+      const wKey = WHITE_KEYS[baseWhiteIndex + idx];
+      if (!wKey) return;
+
+      letterToWhiteMidi.set(letter, wKey.midi);
+      wKey.element.classList.add('mapped-range');
+      if (wKey.kbdLabelEl) {
+        wKey.kbdLabelEl.textContent = letter;
+        wKey.kbdLabelEl.style.display = 'inline-block';
+      }
+
+      // Cek apakah tuts tepat di sebelah kanan tuts putih ini adalah tuts hitam (sharp)
+      const nextKey = KEY_BY_MIDI.get(wKey.midi + 1);
+      if (nextKey && nextKey.isBlack) {
+        letterToBlackMidi.set(letter, nextKey.midi);
+        if (nextKey.kbdLabelEl) {
+          nextKey.kbdLabelEl.textContent = `⇧${letter}`;
+          nextKey.kbdLabelEl.style.display = 'inline-block';
+        }
+      }
+    });
+
+    const firstWhite = WHITE_KEYS[baseWhiteIndex];
+    const lastWhite = WHITE_KEYS[baseWhiteIndex + QWERTY_ALPHABET.length - 1];
+    if (firstWhite && lastWhite) {
+      document.getElementById('rangeDisplay').textContent =
+        `Rentang Q–M: ${firstWhite.fullName} – ${lastWhite.fullName} (Shift+Huruf = Tuts Hitam)`;
+    }
+  }
+
+  function scrollToWhiteIndex(wIdx) {
+    const scrollContainer = document.getElementById('pianoScroll');
+    const targetX = Math.max(0, wIdx * WHITE_WIDTH - 40);
+    scrollContainer.scrollTo({ left: targetX, behavior: 'smooth' });
+  }
+
+  // Event Listener Keyboard Fisik
+  const shiftIndicator = document.getElementById('shiftIndicator');
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
+
+    if (e.key === 'Shift') {
+      shiftIndicator.classList.add('engaged');
+      shiftIndicator.textContent = '⇧ SHIFT: Ditahan (Menekan Tuts Hitam Q–M)';
+      return;
+    }
+
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (!e.repeat) setSustain(!sustainPedal);
+      return;
+    }
+
+    if (e.repeat) return;
+
+    // Hanya proses huruf alfabet A-Z dari e.code (KeyQ .. KeyM)
+    if (e.code && e.code.startsWith('Key')) {
+      const letter = e.code.slice(3).toUpperCase();
+      if (!QWERTY_ALPHABET.includes(letter)) return;
+
+      e.preventDefault();
+      let targetMidi = null;
+
+      if (e.shiftKey) {
+        // Jika Shift ditekan, mainkan tuts hitam yang berpasangan dengan huruf tersebut
+        targetMidi = letterToBlackMidi.get(letter) ?? null;
+      } else {
+        targetMidi = letterToWhiteMidi.get(letter) ?? null;
+      }
+
+      if (targetMidi !== null) {
+        activePhysicalKeys.set(e.code, targetMidi);
+        playNote(targetMidi, e.shiftKey ? 0.88 : 0.82);
+      }
+    }
+  });
+
+  window.addEventListener('keyup', (e) => {
+    if (e.key === 'Shift') {
+      shiftIndicator.classList.remove('engaged');
+      shiftIndicator.textContent = '⇧ SHIFT: Dilepas (Menekan Tuts Putih Q–M)';
+      return;
+    }
+
+    if (activePhysicalKeys.has(e.code)) {
+      const midi = activePhysicalKeys.get(e.code);
+      activePhysicalKeys.delete(e.code);
+      releaseNote(midi);
+    }
+  });
+
+  window.addEventListener('blur', () => {
+    shiftIndicator.classList.remove('engaged');
+    shiftIndicator.textContent = '⇧ SHIFT: Dilepas (Menekan Tuts Putih Q–M)';
+    for (const [code, midi] of activePhysicalKeys.entries()) {
+      releaseNote(midi);
+    }
+    activePhysicalKeys.clear();
+  });
+
+  // 6. Detektor Akord & Telemetri
+  function updateTelemetry(keyObj) {
+    document.getElementById('activeNoteDisplay').textContent = `${keyObj.fullName} (MIDI ${keyObj.midi})`;
+    document.getElementById('activeFreqDisplay').textContent = `Frekuensi: ${keyObj.freq.toFixed(2)} Hz`;
+    updateChordDisplay();
+  }
+
+  function updateChordDisplay() {
+    const combined = new Set([...heldMidiNotes, ...sustainedMidiNotes]);
+    const chordEl = document.getElementById('chordDisplay');
+    if (combined.size === 0) {
+      chordEl.textContent = '—';
+      return;
+    }
+
+    const sorted = Array.from(combined).sort((a, b) => a - b);
+    const pitchClasses = Array.from(new Set(sorted.map(m => m % 12)));
+
+    if (pitchClasses.length === 1) {
+      chordEl.textContent = `Nada Tunggal: ${NOTE_NAMES[pitchClasses[0]]}`;
+      return;
+    }
+
+    const patterns = [
+      { intervals: [0, 4, 7], label: 'Major' },
+      { intervals: [0, 3, 7], label: 'Minor' },
+      { intervals: [0, 4, 7, 11], label: 'Maj7' },
+      { intervals: [0, 4, 7, 10], label: '7 (Dom7)' },
+      { intervals: [0, 3, 7, 10], label: 'm7' },
+      { intervals: [0, 5, 7], label: 'Sus4' },
+      { intervals: [0, 2, 7], label: 'Sus2' },
+      { intervals: [0, 3, 6], label: 'Dim' },
+      { intervals: [0, 4, 8], label: 'Aug' }
+    ];
+
+    for (const root of pitchClasses) {
+      const normalized = pitchClasses.map(pc => (pc - root + 12) % 12).sort((a, b) => a - b);
+      for (const pat of patterns) {
+        if (pat.intervals.length === normalized.length &&
+            pat.intervals.every((val, i) => val === normalized[i])) {
+          chordEl.textContent = `${NOTE_NAMES[root]} ${pat.label}`;
+          return;
+        }
+      }
+    }
+
+    chordEl.textContent = sorted.map(m => KEY_BY_MIDI.get(m).fullName).slice(0, 5).join(' · ');
+  }
+
+  // 7. Visualisasi Spektrum Audio
+  const canvas = document.getElementById('visualizer');
+  const ctx = canvas.getContext('2d');
+
+  function renderVisualizer() {
+    requestAnimationFrame(renderVisualizer);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (!analyser) {
+      ctx.fillStyle = '#252b38';
+      for (let i = 0; i < 32; i++) {
+        ctx.fillRect(i * 9 + 4, canvas.height - 4, 6, 3);
+      }
+      return;
+    }
+
+    const bufferLength = analyser.frequencyBinCount;
+    const dataArray = new Uint8Array(bufferLength);
+    analyser.getByteFrequencyData(dataArray);
+
+    const bars = 32;
+    const step = Math.floor(bufferLength / bars);
+    for (let i = 0; i < bars; i++) {
+      const val = dataArray[i * step] / 255;
+      const barH = Math.max(3, val * (canvas.height - 2));
+      ctx.fillStyle = val > 0.05 ? '#e5a93c' : '#2a3040';
+      ctx.fillRect(i * 9 + 4, canvas.height - barH, 6, barH);
+    }
+  }
+
+  // 8. 5 Lagu Demo Akustik
+  const DEMO_SONGS = {
+    canon: [
+      { m: 66, d: 450 }, { m: 62, d: 450 }, { m: 64, d: 450 }, { m: 59, d: 450 },
+      { m: 61, d: 450 }, { m: 57, d: 450 }, { m: 59, d: 450 }, { m: 61, d: 450 },
+      { m: 66, d: 450 }, { m: 69, d: 450 }, { m: 67, d: 450 }, { m: 66, d: 450 },
+      { m: 64, d: 450 }, { m: 66, d: 450 }, { m: 62, d: 450 }, { m: 64, d: 700 }
+    ],
+    elise: [
+      { m: 76, d: 220 }, { m: 75, d: 220 }, { m: 76, d: 220 }, { m: 75, d: 220 },
+      { m: 76, d: 220 }, { m: 71, d: 220 }, { m: 74, d: 220 }, { m: 72, d: 220 },
+      { m: 69, d: 450 }, { m: 60, d: 220 }, { m: 64, d: 220 }, { m: 69, d: 220 },
+      { m: 71, d: 450 }, { m: 64, d: 220 }, { m: 68, d: 220 }, { m: 71, d: 220 },
+      { m: 72, d: 600 }
+    ],
+    moonlight: [
+      { m: 56, d: 300 }, { m: 61, d: 300 }, { m: 64, d: 300 },
+      { m: 56, d: 300 }, { m: 61, d: 300 }, { m: 64, d: 300 },
+      { m: 56, d: 300 }, { m: 61, d: 300 }, { m: 64, d: 300 },
+      { m: 56, d: 300 }, { m: 61, d: 300 }, { m: 64, d: 300 },
+      { m: 57, d: 300 }, { m: 61, d: 300 }, { m: 64, d: 300 },
+      { m: 57, d: 300 }, { m: 62, d: 300 }, { m: 66, d: 550 }
+    ],
+    ode: [
+      { m: 64, d: 320 }, { m: 64, d: 320 }, { m: 65, d: 320 }, { m: 67, d: 320 },
+      { m: 67, d: 320 }, { m: 65, d: 320 }, { m: 64, d: 320 }, { m: 62, d: 320 },
+      { m: 60, d: 320 }, { m: 60, d: 320 }, { m: 62, d: 320 }, { m: 64, d: 320 },
+      { m: 64, d: 480 }, { m: 62, d: 200 }, { m: 62, d: 600 }
+    ],
+    twinkle: [
+      { m: 60, d: 350 }, { m: 60, d: 350 }, { m: 67, d: 350 }, { m: 67, d: 350 },
+      { m: 69, d: 350 }, { m: 69, d: 350 }, { m: 67, d: 650 },
+      { m: 65, d: 350 }, { m: 65, d: 350 }, { m: 64, d: 350 }, { m: 64, d: 350 },
+      { m: 62, d: 350 }, { m: 62, d: 350 }, { m: 60, d: 650 }
+    ]
+  };
+
+  let demoTimers = [];
+  let isPlayingDemo = false;
+
+  function stopDemo() {
+    demoTimers.forEach(t => clearTimeout(t));
+    demoTimers = [];
+    isPlayingDemo = false;
+    document.getElementById('btnPlayDemo').textContent = '▶ Putar Demo';
+    document.getElementById('btnPlayDemo').classList.remove('active');
+  }
+
+  document.getElementById('btnPlayDemo').addEventListener('click', () => {
+    if (isPlayingDemo) {
+      stopDemo();
+      return;
+    }
+
+    ensureAudioContext();
+    const songKey = document.getElementById('demoSelect').value;
+    const notes = DEMO_SONGS[songKey] || DEMO_SONGS.canon;
+    isPlayingDemo = true;
+    const btn = document.getElementById('btnPlayDemo');
+    btn.textContent = '■ Hentikan Demo';
+    btn.classList.add('active');
+
+    let elapsed = 0;
+    notes.forEach((step, idx) => {
+      const tOn = setTimeout(() => {
+        playNote(step.m, 0.8);
+      }, elapsed);
+      const tOff = setTimeout(() => {
+        releaseNote(step.m);
+        if (idx === notes.length - 1) stopDemo();
+      }, elapsed + step.d * 0.88);
+      demoTimers.push(tOn, tOff);
+      elapsed += step.d;
+    });
+  });
+
+  // 9. Perekam Sesi Permainan
+  let isRecording = false;
+  let recordStartTime = 0;
+  let recordedEvents = [];
+
+  document.getElementById('btnRecord').addEventListener('click', () => {
+    const btnRec = document.getElementById('btnRecord');
+    const btnPlayRec = document.getElementById('btnPlayRec');
+
+    if (!isRecording) {
+      recordedEvents = [];
+      recordStartTime = performance.now();
+      isRecording = true;
+      btnRec.textContent = '■ Stop Rekam';
+      btnRec.classList.add('danger-active');
+      btnPlayRec.disabled = true;
+    } else {
+      isRecording = false;
+      btnRec.textContent = '● Rekam';
+      btnRec.classList.remove('danger-active');
+      btnPlayRec.disabled = recordedEvents.length === 0;
+    }
+  });
+
+  document.getElementById('btnPlayRec').addEventListener('click', () => {
+    if (recordedEvents.length === 0) return;
+    ensureAudioContext();
+    recordedEvents.forEach(ev => {
+      setTimeout(() => {
+        if (ev.type === 'on') playNote(ev.midi, ev.velocity);
+        else releaseNote(ev.midi);
+      }, ev.time);
+    });
+  });
+
+  // 10. Kontrol Navigasi & Slider
+  document.getElementById('btnShiftLeft').addEventListener('click', () => {
+    baseWhiteIndex = Math.max(0, baseWhiteIndex - 1);
+    refreshKeyMappings();
+    scrollToWhiteIndex(baseWhiteIndex);
+  });
+
+  document.getElementById('btnShiftRight').addEventListener('click', () => {
+    baseWhiteIndex = Math.min(WHITE_KEYS.length - QWERTY_ALPHABET.length, baseWhiteIndex + 1);
+    refreshKeyMappings();
+    scrollToWhiteIndex(baseWhiteIndex);
+  });
+
+  document.getElementById('btnOctDown').addEventListener('click', () => {
+    baseWhiteIndex = Math.max(0, baseWhiteIndex - 7);
+    refreshKeyMappings();
+    scrollToWhiteIndex(baseWhiteIndex);
+  });
+
+  document.getElementById('btnOctUp').addEventListener('click', () => {
+    baseWhiteIndex = Math.min(WHITE_KEYS.length - QWERTY_ALPHABET.length, baseWhiteIndex + 7);
+    refreshKeyMappings();
+    scrollToWhiteIndex(baseWhiteIndex);
+  });
+
+  document.getElementById('btnSustain').addEventListener('click', () => {
+    setSustain(!sustainPedal);
+  });
+
+  document.getElementById('reverbSlider').addEventListener('input', (e) => {
+    if (!audioCtx) return;
+    const v = parseFloat(e.target.value);
+    dryGain.gain.setTargetAtTime(1 - v * 0.35, audioCtx.currentTime, 0.02);
+    wetGain.gain.setTargetAtTime(v, audioCtx.currentTime, 0.02);
+  });
+
+  document.getElementById('volSlider').addEventListener('input', (e) => {
+    if (!audioCtx) return;
+    masterGain.gain.setTargetAtTime(parseFloat(e.target.value), audioCtx.currentTime, 0.02);
+  });
+
+  // Tombol Lompat Oktaf C1 - C5
+  const octaveJumpContainer = document.getElementById('octaveJumpButtons');
+  ['C1', 'C2', 'C3', 'C4', 'C5'].forEach(noteLabel => {
+    const btn = document.createElement('button');
+    btn.textContent = noteLabel;
+    btn.addEventListener('click', () => {
+      const idx = WHITE_KEYS.findIndex(k => k.fullName === noteLabel);
+      if (idx >= 0) {
+        baseWhiteIndex = Math.min(WHITE_KEYS.length - QWERTY_ALPHABET.length, idx);
+        refreshKeyMappings();
+        scrollToWhiteIndex(baseWhiteIndex);
+      }
+    });
+    octaveJumpContainer.appendChild(btn);
+  });
+
+  // 11. Web MIDI API Support
+  if (navigator.requestMIDIAccess) {
+    navigator.requestMIDIAccess().then((midiAccess) => {
+      const midiStatusEl = document.getElementById('midiStatus');
+      const updateInputs = () => {
+        const inputs = Array.from(midiAccess.inputs.values());
+        midiStatusEl.textContent = inputs.length > 0
+          ? `Web MIDI Aktif: ${inputs[0].name}`
+          : 'Web MIDI: Siap (Tidak ada perangkat terhubung)';
+        inputs.forEach(input => {
+          input.onmidimessage = (msg) => {
+            const [status, note, velocity] = msg.data;
+            const cmd = status & 0xf0;
+            if (cmd === 144 && velocity > 0) {
+              playNote(note, velocity / 127);
+            } else if (cmd === 128 || (cmd === 144 && velocity === 0)) {
+              releaseNote(note);
+            } else if (cmd === 176 && note === 64) {
+              setSustain(velocity >= 64);
+            }
+          };
+        });
+      };
+      updateInputs();
+      midiAccess.onstatechange = updateInputs;
+    }).catch(() => {});
+  }
+
+  // Inisialisasi
+  buildPianoUI();
+  scrollToWhiteIndex(baseWhiteIndex);
+  renderVisualizer();
+  loadSalamanderSamples();
+})();
+</script>
+</body>
+</html>
